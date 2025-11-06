@@ -1,0 +1,172 @@
+import random
+from graphviz import Digraph
+
+
+class Node:
+    def __init__(self, value):
+        self.value = value
+        self.left = None
+        self.right = None
+
+
+class BinarySearchTree:
+    def __init__(self):
+        self.root = None
+
+    # Inserindo
+
+    def insert(self, value):
+        if self.root is None:
+            self.root = Node(value)
+        else:
+            self._insert(self.root, value)
+
+    def _insert(self, current, value):
+        if value < current.value:
+            if current.left is None:
+                current.left = Node(value)
+            else:
+                self._insert(current.left, value)
+        elif value > current.value:
+            if current.right is None:
+                current.right = Node(value)
+            else:
+                self._insert(current.right, value)
+
+    # Buscando
+
+    def search(self, value):
+        return self._search(self.root, value)
+
+    def _search(self, current, value):
+        if current is None:
+            return None
+        if current.value == value:
+            return current
+        elif value < current.value:
+            return self._search(current.left, value)
+        else:
+            return self._search(current.right, value)
+
+    # Removendo
+
+    def delete(self, value):
+        self.root = self._delete(self.root, value)
+
+    def _delete(self, current, value):
+        if current is None:
+            return None
+
+        if value < current.value:
+            current.left = self._delete(current.left, value)
+        elif value > current.value:
+            current.right = self._delete(current.right, value)
+        else:
+            # Caso 1: Nó folha
+            if current.left is None and current.right is None:
+                return None
+            # Caso 2: Um filho
+            elif current.left is None:
+                return current.right
+            elif current.right is None:
+                return current.left
+            # Caso 3: Dois filhos
+            else:
+                sucessor = self._min_value_node(current.right)
+                current.value = sucessor.value
+                current.right = self._delete(current.right, sucessor.value)
+        return current
+
+    def _min_value_node(self, node):
+        current = node
+        while current.left:
+            current = current.left
+        return current
+
+    # Altura da árvore
+
+    def height(self):
+        return self._height(self.root)
+
+    def _height(self, node):
+        if node is None:
+            return -1
+        return 1 + max(self._height(node.left), self._height(node.right))
+
+    # Profundidade de um nó
+
+    def depth(self, value):
+        return self._depth(self.root, value, 0)
+
+    def _depth(self, node, value, level):
+        if node is None:
+            return -1
+        if node.value == value:
+            return level
+        elif value < node.value:
+            return self._depth(node.left, value, level + 1)
+        else:
+            return self._depth(node.right, value, level + 1)
+
+
+    # Graphviz
+
+    def visualize(self, title="Binary Search Tree"):
+        dot = Digraph(comment=title)
+        if self.root:
+            self._add_nodes(dot, self.root)
+        dot.render(title, format='png', cleanup=True)
+        print(f"Árvore visualizada e salva como {title}.png")
+
+    def _add_nodes(self, dot, node):
+        if node is None:
+            return
+        dot.node(str(node.value), str(node.value))
+        if node.left:
+            dot.edge(str(node.value), str(node.left.value))
+            self._add_nodes(dot, node.left)
+        if node.right:
+            dot.edge(str(node.value), str(node.right.value))
+            self._add_nodes(dot, node.right)
+
+
+# Demonstração
+
+if __name__ == "__main__":
+    print("\n===== ÁRVORE COM VALORES FIXOS =====")
+    fixed_tree = BinarySearchTree()
+    values = [55, 30, 80, 20, 45, 70, 90]
+    for v in values:
+        fixed_tree.insert(v)
+
+    fixed_tree.visualize("arvore_fixa_inicial")
+
+    # Buscando
+    search_val = 45
+    print(f"Busca pelo valor {search_val}:",
+          "Encontrado" if fixed_tree.search(search_val) else "Não encontrado")
+
+    # Removendo
+    print("Removendo o valor 30...")
+    fixed_tree.delete(30)
+    fixed_tree.visualize("arvore_fixa_depois_remocao")
+
+    # Novo
+    print("Inserindo o valor 50...")
+    fixed_tree.insert(50)
+    fixed_tree.visualize("arvore_fixa_depois_insercao")
+
+    # Altura e profundidade
+    print(f"Altura da árvore: {fixed_tree.height()}")
+    print(f"Profundidade do nó {search_val}: {fixed_tree.depth(search_val)}")
+
+    print("\n===== ÁRVORE COM VALORES RANDÔMICOS =====")
+    random_tree = BinarySearchTree()
+    random_values = random.sample(range(1, 200), 15)
+    print("Valores gerados:", random_values)
+
+    for v in random_values:
+        random_tree.insert(v)
+
+    random_tree.visualize("arvore_randomica")
+    print(f"Altura da árvore randômica: {random_tree.height()}")
